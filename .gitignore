@@ -1,0 +1,145 @@
+# =============================================================
+#  .gitignore for cybersage 
+#  @manyamdatalabs  |  Vamsi Manyam
+#  Place this file at the ROOT of your cybersage repo
+# =============================================================
+
+
+# -------------------------------------------------------------
+# LABS DIRECTORY — never push to GitHub
+# (work-in-progress experiments, local POCs)
+# -------------------------------------------------------------
+lab/
+
+
+# -------------------------------------------------------------
+# SECRETS & API KEYS — most critical section
+# The ** pattern catches these in ALL subdirectories
+# -------------------------------------------------------------
+**/.env
+**/.env.*
+**/.env.local
+**/.env.production
+**/.env.staging
+**/secrets.json
+**/credentials.json
+**/service_account.json
+**/*_key.txt
+**/*_secret.txt
+**/*_credentials.txt
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/config_private.py
+**/config_private.yaml
+
+
+# -------------------------------------------------------------
+# PYTHON
+# -------------------------------------------------------------
+**/__pycache__/
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+**/.Python
+
+# Virtual environments (uv, venv, conda)
+**/.venv/
+**/venv/
+**/env/
+**/.uv/
+**/ENV/
+
+# uv lockfile artifacts (keep uv.lock but ignore cache)
+**/.uv_cache/
+
+# Distribution / packaging
+**/build/
+**/dist/
+**/*.egg-info/
+**/.eggs/
+
+# pytest / coverage
+**/.pytest_cache/
+**/.coverage
+**/htmlcov/
+**/coverage.xml
+
+# mypy / type checkers
+**/.mypy_cache/
+**/.ruff_cache/
+
+
+# -------------------------------------------------------------
+# JUPYTER NOTEBOOKS
+# (keep .ipynb files, but ignore checkpoints)
+# -------------------------------------------------------------
+**/.ipynb_checkpoints/
+
+
+# -------------------------------------------------------------
+# DATA FILES — keep sample CSVs in repo, ignore large/raw data
+# If you want to commit a specific CSV, use: git add -f file.csv
+# -------------------------------------------------------------
+**/data/raw/
+**/data/processed/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/chroma_db/
+**/vectorstore/
+**/faiss_index/
+
+
+# -------------------------------------------------------------
+# MODEL & OUTPUT FILES — too large for GitHub
+# -------------------------------------------------------------
+**/outputs/
+**/logs/
+**/results/
+**/*.pkl
+**/*.pickle
+**/*.h5
+**/*.ckpt
+**/*.bin
+**/*.safetensors
+
+
+# -------------------------------------------------------------
+# NODE / JS (if any frontend tooling is added later)
+# -------------------------------------------------------------
+**/node_modules/
+**/.npm/
+
+
+# -------------------------------------------------------------
+# MAC OS
+# -------------------------------------------------------------
+**/.DS_Store
+**/._*
+**/.Spotlight-V100
+**/.Trashes
+
+
+# -------------------------------------------------------------
+# EDITORS & IDEs
+# -------------------------------------------------------------
+**/.idea/
+**/.vscode/
+**/*.swp
+**/*.swo
+**/*~
+**/.cursor/
+**/.streamlit/secrets.toml
+
+# -------------------------------------------------------------
+# WHAT TO ALWAYS COMMIT (override any accidental ignores above)
+# These lines ensure these important files are NEVER ignored
+# -------------------------------------------------------------
+!.gitignore
+!.env.example
+!README.md
+!requirements.txt
+!pyproject.toml
+!uv.lock
