@@ -1,0 +1,115 @@
+SOURCE: Curated content — network attacks and modern threats for CS students
+CATEGORY: Network Security & Modern Threats
+
+---
+
+RANSOMWARE
+Ransomware is malware that encrypts a victim's files and demands payment (typically cryptocurrency) in exchange for the decryption key.
+
+How it works:
+1. Initial access: Attacker gains entry via phishing email, RDP brute force, or exploiting a vulnerability
+2. Persistence: Malware establishes a foothold and may lie dormant while spreading laterally
+3. Encryption: Files are encrypted using a strong asymmetric scheme. The private key is held by the attacker.
+4. Ransom demand: Victim receives instructions for payment, usually with a deadline
+
+Encryption mechanics: Most ransomware uses a hybrid scheme — a random symmetric key (AES) encrypts the files for speed, then the attacker's public RSA key encrypts that symmetric key. Without the attacker's private RSA key, decryption is computationally infeasible.
+
+Notable ransomware families:
+- WannaCry (2017): Exploited EternalBlue (MS17-010, an NSA-developed exploit leaked by Shadow Brokers). Spread as a worm — no user interaction needed. Affected 200,000+ systems in 150 countries. The NHS was severely disrupted.
+- NotPetya (2017): Disguised as ransomware but was actually a destructive wiper. Caused ~$10 billion in damage globally. Attributed to Russian GRU.
+- REvil / Sodinokibi: Ransomware-as-a-Service (RaaS) group responsible for the Kaseya and JBS attacks.
+
+Ransomware-as-a-Service (RaaS): Criminal groups now operate like SaaS businesses — they develop the ransomware and "rent" it to affiliates who conduct attacks. The developers take a cut of each ransom paid. This dramatically lowered the barrier to conducting ransomware attacks.
+
+Defence:
+- Offline backups (air-gapped) — the most effective defence. If you have clean backups, you don't need to pay.
+- Patch management — most ransomware exploits known vulnerabilities. WannaCry was defeated by a patch available 2 months before the attack.
+- Email filtering and phishing awareness training
+- Network segmentation — limits lateral movement
+- Principle of least privilege — limits blast radius
+- Endpoint Detection and Response (EDR) tools
+
+---
+
+DENIAL OF SERVICE (DoS) AND DISTRIBUTED DoS (DDoS)
+A Denial of Service attack attempts to make a service unavailable by overwhelming it with traffic or exploiting a flaw that causes it to crash.
+
+DoS vs DDoS:
+- DoS: A single attacker machine floods the target
+- DDoS: Thousands of compromised machines (a botnet) flood the target simultaneously. Much harder to mitigate.
+
+How DDoS works:
+An attacker builds or rents a botnet — a network of compromised machines (including home routers, IoT devices, and servers). They direct all botnet traffic at the target simultaneously, exhausting its bandwidth, CPU, or connection limits.
+
+Types of DDoS:
+- Volumetric: Flood the network pipe with traffic (e.g. UDP flood, ICMP flood). Measured in Gbps.
+- Protocol: Exploit weaknesses in layer 3/4 protocols (e.g. SYN flood — half-open TCP connections exhaust server state)
+- Application layer (L7): Mimic legitimate requests to exhaust server resources (e.g. HTTP flood, Slowloris)
+
+SYN flood mechanism: TCP handshake requires: SYN → SYN-ACK → ACK. Attacker sends SYN from spoofed IPs. Server allocates state for each and sends SYN-ACKs. ACK never arrives. Server's connection table fills up. Legitimate connections are refused.
+
+Mitigation:
+- CDN / DDoS scrubbing services (Cloudflare, Akamai) — absorb volumetric attacks
+- Rate limiting and IP reputation filtering
+- SYN cookies — prevents state allocation before handshake completes
+- Anycast network diffusion — spreads traffic across many PoPs
+
+---
+
+ZERO TRUST ARCHITECTURE
+Zero Trust is a security model based on the principle: never trust, always verify. No user or system is trusted by default, regardless of whether they are inside or outside the network perimeter.
+
+Traditional model (vs Zero Trust):
+- Traditional: Trust everything inside the corporate network. VPN = trusted. Employee laptop = trusted.
+- Zero Trust: Treat every request as potentially hostile. Verify identity, device health, and authorisation for every access request, every time.
+
+Why Zero Trust emerged: The traditional perimeter-based model assumes the inside of the network is safe. Modern attacks (ransomware lateral movement, insider threats, cloud environments) break this assumption. There is no longer a clear "inside."
+
+Core Zero Trust principles:
+1. Verify explicitly: Always authenticate and authorise based on all available data points — identity, location, device health, service/workload, data classification, and anomalies
+2. Use least privileged access: Limit user access with just-in-time and just-enough-access (JIT/JEA). Time-limited and context-specific.
+3. Assume breach: Design as if attackers are already inside. Minimise blast radius. Segment access. Encrypt everything. Use analytics to detect anomalies.
+
+Key components:
+- Identity provider (IdP): Strong authentication (MFA) for every user
+- Device compliance: Only healthy, managed devices get access
+- Microsegmentation: Network divided into small zones. Compromise of one zone doesn't give access to others.
+- Continuous validation: Access is re-evaluated, not granted once and forgotten
+
+Zero Trust is a strategy, not a product. No single tool makes you Zero Trust.
+
+---
+
+LATERAL MOVEMENT
+Lateral movement refers to techniques attackers use to progressively move through a network after gaining initial access, seeking higher privileges or more valuable targets.
+
+Why it matters: Initial compromise is rarely the end goal. The attacker wants domain admin, financial data, or the ability to deploy ransomware everywhere. Getting there requires moving from the initially compromised machine to others.
+
+Common techniques:
+- Pass-the-Hash: Steal password hashes from memory (using tools like Mimikatz) and use them to authenticate elsewhere without knowing the plaintext password
+- Pass-the-Ticket: Steal Kerberos tickets from memory and reuse them
+- Remote services: Use legitimate admin tools (PsExec, WMI, PowerShell remoting) to run commands on other machines with stolen credentials
+- Living off the Land (LotL): Use tools already present on the system (PowerShell, WMI, certutil) to avoid triggering AV/EDR
+
+Detection:
+- Behavioural analytics: Flag unusual tool usage, unusual authentication times, or unusual source IPs
+- Honeypots: Decoy assets that alert when accessed — legitimate users have no reason to touch them
+- Network monitoring: Unusual east-west traffic patterns (machine-to-machine inside the network)
+
+---
+
+SUPPLY CHAIN ATTACKS
+A supply chain attack targets a less-secure element in the supply chain — a vendor, a third-party library, or a software update mechanism — to ultimately compromise the actual target.
+
+Why they're dangerous: Organisations spend heavily defending their own perimeters but trust their software vendors implicitly. Supply chain attacks exploit that trust.
+
+Famous examples:
+- SolarWinds (2020): Attackers compromised SolarWinds' build process and inserted malicious code into a software update for their Orion product. When 18,000+ organisations installed the update, they installed the backdoor. Victims included US government agencies and Microsoft.
+- XZ Utils (2024): A malicious actor spent two years building trust as an open source contributor to the XZ compression library, then inserted a backdoor in version 5.6.0 that would have given SSH access to millions of Linux systems. Caught before wide deployment.
+- npm / PyPI package typosquatting: Attackers publish malicious packages with names similar to popular libraries (e.g. "reqests" instead of "requests"). Developers who mistype the package name install malware.
+
+Defence:
+- Software Bill of Materials (SBOM): Know exactly which dependencies you use
+- Dependency pinning: Lock to specific versions with verified checksums
+- Code signing: Verify software hasn't been tampered with
+- Minimal dependencies: Every dependency is an attack surface

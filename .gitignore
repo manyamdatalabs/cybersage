@@ -143,3 +143,6 @@ lab/
 !requirements.txt
 !pyproject.toml
 !uv.lock
+feedback_log.csv
+.chromadb_fingerprint.json
+.deepeval/

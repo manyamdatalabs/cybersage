@@ -1,0 +1,156 @@
+SOURCE: Curated security concepts for CS students — educational reference
+CATEGORY: Cybersecurity Fundamentals
+
+---
+
+CROSS-SITE SCRIPTING (XSS)
+XSS is a client-side injection attack where an attacker injects malicious scripts into a web page that is then viewed by other users.
+
+Types of XSS:
+1. Reflected XSS: The malicious script is part of the request and "reflected" back in the response. The victim must click a crafted link. Not stored on the server.
+2. Stored XSS (Persistent): The script is stored in the database (e.g. in a comment or profile field) and executes for every user who views that content. More dangerous.
+3. DOM-based XSS: The vulnerability exists in client-side JavaScript. The page's script writes user-controlled data to the DOM in an unsafe way.
+
+How it causes harm: Once the script runs in the victim's browser, it has the same permissions as legitimate scripts on that site. It can steal cookies (including session tokens), capture keystrokes, redirect users, or perform actions on their behalf.
+
+Prevention:
+- Encode output: Treat all user-supplied data as untrusted. Encode for the correct context (HTML, JavaScript, URL, CSS)
+- Content Security Policy (CSP): HTTP header that restricts which scripts can execute
+- HttpOnly cookie flag: Prevents JavaScript from reading cookie values
+- Validate input: Reject unexpected characters early
+
+---
+
+CROSS-SITE REQUEST FORGERY (CSRF)
+CSRF tricks an authenticated user's browser into making an unwanted request to a web application they are already logged into.
+
+How it works: A user is logged into bank.com. They visit attacker.com, which contains a hidden form that submits a transfer request to bank.com. Since the user's browser automatically sends their bank.com cookies with the request, bank.com believes the request is legitimate.
+
+Difference from XSS: XSS exploits the user's trust in a site. CSRF exploits the site's trust in the user's browser.
+
+Prevention:
+- CSRF tokens: A unique, unpredictable token included in every state-changing request. The server validates the token before acting.
+- SameSite cookie attribute: Restricts cookies from being sent with cross-site requests
+- Verify the Origin/Referer header (secondary defence)
+
+---
+
+BUFFER OVERFLOW
+A buffer overflow occurs when a program writes more data to a buffer (a fixed-size memory region) than it can hold, overwriting adjacent memory.
+
+How it works: In languages like C and C++, the programmer is responsible for managing memory. If a function reads user input into a 256-byte buffer without checking length, and the user sends 512 bytes, the extra 256 bytes overwrite whatever is next in memory — which could be a return address, a function pointer, or other critical data.
+
+Stack overflow attack: By carefully crafting the overflow data, an attacker can overwrite the function's return address with the address of their own shellcode. When the function returns, execution jumps to the attacker's code.
+
+Famous examples: Many early worms (Morris Worm, Code Red, Slammer) used buffer overflows.
+
+Modern defences:
+- ASLR (Address Space Layout Randomisation): Randomises memory addresses, making return-address attacks harder
+- Stack canaries: A known value placed on the stack before the return address; checked before return
+- DEP/NX (Data Execution Prevention / No-Execute): Marks memory regions as non-executable so injected code cannot run
+- Safe languages: Rust, Python, Java perform bounds checking — buffer overflows are largely a C/C++ problem
+
+---
+
+MAN-IN-THE-MIDDLE (MITM) ATTACK
+A MITM attack occurs when an attacker secretly intercepts and potentially alters communications between two parties who believe they are communicating directly with each other.
+
+How it works: On a local network, an attacker can use ARP poisoning to redirect traffic through their machine. On public Wi-Fi, the attacker may simply be positioned between the victim and the access point.
+
+What an attacker can do:
+- Eavesdrop on unencrypted communications
+- Capture credentials sent over HTTP
+- Inject malicious content into web pages
+- Strip HTTPS (SSL stripping) if the site doesn't enforce HTTPS with HSTS
+
+Prevention:
+- Always use HTTPS; look for the padlock
+- HSTS (HTTP Strict Transport Security): Forces browsers to always use HTTPS for a domain
+- Certificate pinning: Applications verify the server's specific certificate, not just any valid certificate
+- Avoid untrusted public Wi-Fi for sensitive tasks; use a VPN
+
+---
+
+PUBLIC KEY INFRASTRUCTURE (PKI) AND TLS
+PKI is the framework of policies, roles, hardware, software, and procedures to create, manage, distribute, use, store, and revoke digital certificates.
+
+How TLS (HTTPS) works at a high level:
+1. Client connects to server and requests its certificate
+2. Server sends its certificate (issued by a trusted Certificate Authority)
+3. Client verifies the certificate is valid and trusted
+4. They perform a key exchange to establish a shared symmetric key
+5. All subsequent communication is encrypted with that symmetric key
+
+Certificate Authorities (CAs): Trusted third parties (DigiCert, Let's Encrypt, etc.) that sign certificates, vouching that the certificate belongs to the stated organisation. Browsers come pre-loaded with a list of trusted CAs.
+
+---
+
+AUTHENTICATION VS AUTHORISATION
+Two different security concepts often confused.
+
+Authentication: Verifying WHO you are. (Username + password, MFA, biometrics)
+Authorisation: Verifying WHAT you are allowed to do. (Role-based access control, permissions)
+
+Example: You authenticate when you log in to a web app. You are authorised when the app checks whether your account has admin privileges before showing the admin panel.
+
+A common mistake: Implementing authentication but forgetting authorisation — the user is logged in, but the app doesn't check if they're allowed to access specific resources.
+
+---
+
+THREAT MODELLING
+Threat modelling is a structured process for identifying, prioritising, and mitigating security threats during the design phase — before building.
+
+The STRIDE framework (Microsoft):
+- Spoofing: Impersonating another user or system
+- Tampering: Modifying data or code
+- Repudiation: Denying you performed an action
+- Information Disclosure: Exposing data to unauthorised parties
+- Denial of Service: Making a system unavailable
+- Elevation of Privilege: Gaining more access than intended
+
+Process:
+1. Define what you are building (data flow diagrams)
+2. Identify what can go wrong (STRIDE, attack trees)
+3. Determine mitigations for each threat
+4. Validate mitigations are implemented
+
+Why it matters: Fixing a security flaw at design time costs 10-100x less than fixing it after deployment.
+
+---
+
+PENETRATION TESTING (PENTEST)
+A pentest is an authorised, simulated cyberattack against a system to find and report exploitable vulnerabilities — before a real attacker does.
+
+Types:
+- Black box: The tester has no prior knowledge of the system (simulates an external attacker)
+- White box: The tester has full access to source code, architecture, credentials (thorough but not realistic)
+- Grey box: Partial knowledge — most common in practice
+
+Phases (aligned to the PTES standard):
+1. Reconnaissance: Gather information about the target
+2. Scanning / Enumeration: Identify open ports, services, versions
+3. Exploitation: Attempt to exploit found vulnerabilities
+4. Post-exploitation: Determine impact — what could an attacker access?
+5. Reporting: Document findings with severity ratings and remediation steps
+
+Key distinction from hacking: A pentest is authorised and has a defined scope. Performing the same actions without authorisation is illegal under the Computer Fraud and Abuse Act (US) and equivalent laws globally.
+
+---
+
+SOCIAL ENGINEERING
+Social engineering attacks manipulate people rather than systems to gain access or information.
+
+Common types:
+- Phishing: Mass emails impersonating trusted entities to steal credentials or deliver malware
+- Spear phishing: Targeted phishing using personalised information about the victim
+- Vishing: Voice phishing — phone calls impersonating IT support, banks, etc.
+- Pretexting: Creating a fabricated scenario (pretext) to extract information
+- Baiting: Leaving infected USB drives in a target location
+
+Why it works: It exploits human tendencies — trust, fear, urgency, helpfulness. Technical security controls cannot fully defend against it.
+
+Defence:
+- Security awareness training (regular, not just annual)
+- Simulated phishing exercises
+- Clear processes for verifying identity before giving access
+- Culture where employees feel safe reporting suspicious activity without blame

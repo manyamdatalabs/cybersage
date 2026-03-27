@@ -1,0 +1,123 @@
+SOURCE: Curated content — defensive security tools and practices for CS students
+CATEGORY: Defensive Security & Tools
+
+---
+
+SECURITY INFORMATION AND EVENT MANAGEMENT (SIEM)
+A SIEM is a platform that aggregates and correlates security log data from across an organisation's infrastructure to detect threats and support incident response.
+
+What a SIEM does:
+- Collects logs from firewalls, servers, endpoints, applications, cloud services
+- Normalises them into a common format
+- Correlates events across sources to detect attack patterns
+- Alerts on anomalies and known attack signatures
+- Stores logs for forensic investigation and compliance
+
+How detection works: A SIEM uses rules and correlation queries. For example: "Alert if the same IP fails to authenticate more than 20 times in 5 minutes, then succeeds" — this pattern detects a successful brute force attack.
+
+Popular SIEMs: Splunk (enterprise), Microsoft Sentinel (cloud-native), IBM QRadar, Elastic SIEM (open source).
+
+SIEM vs SOC: A SIEM is the tool. A Security Operations Centre (SOC) is the team of analysts who use it. The SIEM generates alerts; the SOC investigates them.
+
+The challenge: SIEMs generate enormous volumes of alerts. Alert fatigue — where analysts ignore alerts because there are too many — is a real and dangerous problem. Tuning a SIEM to reduce false positives without missing real threats is a significant operational challenge.
+
+---
+
+INTRUSION DETECTION AND PREVENTION SYSTEMS (IDS/IPS)
+IDS (Intrusion Detection System) monitors network traffic or system activity for suspicious behaviour and generates alerts. IPS (Intrusion Prevention System) does the same but can also automatically block or drop malicious traffic.
+
+Detection approaches:
+- Signature-based: Matches traffic against a database of known attack patterns. Fast and accurate for known attacks. Blind to novel attacks.
+- Anomaly-based: Establishes a baseline of normal behaviour, then alerts on deviations. Can catch unknown attacks but has higher false positive rates.
+- Heuristic: Rule-based analysis of behaviour. Middle ground.
+
+Placement:
+- Network IDS/IPS (NIDS/NIPS): Sits on the network, inspects traffic. Often deployed inline (IPS) or via port mirroring (IDS).
+- Host IDS/IPS (HIDS/HIPS): Runs on individual endpoints, monitors local activity (file changes, process execution, registry changes).
+
+IDS vs IPS decision: IPS blocks automatically — faster response but risk of false positives causing outages. IDS only alerts — requires human response but safer for production environments. Many organisations use IDS in sensitive areas and IPS on perimeter.
+
+---
+
+VULNERABILITY MANAGEMENT
+Vulnerability management is the continuous process of identifying, classifying, prioritising, remediating, and verifying security vulnerabilities in an organisation's systems.
+
+The cycle:
+1. Discovery: Scan systems with vulnerability scanners (Nessus, Qualys, OpenVAS)
+2. Assessment: Identify what vulnerabilities exist and their severity (CVSS score)
+3. Prioritisation: Not all vulnerabilities can be patched immediately. Prioritise by: exploitability in the wild, asset criticality, CVSS score, business context
+4. Remediation: Patch, compensating control, or accept the risk (with documentation)
+5. Verification: Re-scan to confirm remediation worked
+6. Reporting: Track metrics over time (mean time to remediate, patch compliance %)
+
+CVSS (Common Vulnerability Scoring System): A standardised 0-10 scoring system for vulnerability severity.
+- 0.0:       None
+- 0.1–3.9:   Low
+- 4.0–6.9:   Medium
+- 7.0–8.9:   High
+- 9.0–10.0:  Critical
+
+CVSS scores consider: attack vector (network vs local), complexity, privileges required, user interaction needed, and impact on confidentiality, integrity, availability.
+
+Vulnerability vs exploit: A vulnerability is a weakness. An exploit is working code that takes advantage of it. Not all vulnerabilities have public exploits — prioritise those that do.
+
+CISA Known Exploited Vulnerabilities (KEV) catalogue: CISA maintains a list of vulnerabilities actively being exploited in the wild. This is the highest-priority patching list — if it's on the KEV list, attackers are already using it.
+
+---
+
+ENDPOINT DETECTION AND RESPONSE (EDR)
+EDR is a category of security tooling that continuously monitors endpoint activity (processes, file system, network connections, registry) and provides detection, investigation, and response capabilities.
+
+How EDR differs from antivirus:
+- Traditional AV: Signature-based, looks for known malware files
+- EDR: Behavioural monitoring, detects anomalous activity regardless of known signatures. Can catch novel malware, fileless attacks, and living-off-the-land techniques.
+
+What EDR records: Every process execution, file creation/modification, network connection, registry change, and user action — creating a complete audit trail that security analysts can use to reconstruct an attack.
+
+Key capabilities:
+- Threat hunting: Analysts can query historical endpoint data to search for indicators of compromise
+- Isolation: EDR can quarantine an endpoint from the network while investigation continues
+- Response: Kill processes, delete files, roll back changes
+
+Popular EDR platforms: CrowdStrike Falcon, Microsoft Defender for Endpoint, SentinelOne, Carbon Black.
+
+---
+
+SECURITY HARDENING
+Hardening is the process of reducing a system's attack surface by removing unnecessary functionality, applying security configurations, and enforcing least privilege.
+
+Hardening principles:
+- Remove unused services, ports, and software — every running service is a potential vulnerability
+- Change default credentials — default usernames/passwords are the first thing attackers try
+- Apply the principle of least privilege — users and services should have only the permissions they need
+- Enable logging and monitoring — you can't defend what you can't see
+- Encrypt data in transit and at rest
+
+CIS Benchmarks: The Centre for Internet Security publishes detailed hardening guides for virtually every OS, cloud platform, and application. These are the industry standard reference for how to harden a system. Free to download.
+
+Common hardening actions for a Linux server:
+- Disable root SSH login (use key-based auth only)
+- Keep the OS and packages updated
+- Configure a firewall (UFW or iptables) — deny all by default
+- Disable unused services (if you don't need FTP, don't run it)
+- Use fail2ban to automatically block brute force attempts
+- Configure audit logging
+
+---
+
+INCIDENT RESPONSE (IR)
+Incident response is the structured approach to handling a security breach or cyberattack. The goal is to contain the damage, recover quickly, and learn from it.
+
+The NIST IR lifecycle:
+1. Preparation: IR plan, playbooks, trained team, tools ready before an incident happens
+2. Detection & Analysis: Identify that an incident is occurring. Determine scope and severity.
+3. Containment: Stop the bleeding. Isolate affected systems. Preserve evidence.
+   - Short-term: Disconnect infected systems from the network
+   - Long-term: Patch the vulnerability, reset credentials
+4. Eradication: Remove the threat. Malware removal, close the initial access vector.
+5. Recovery: Restore systems from clean backups. Verify they're clean before reconnecting.
+6. Post-Incident Activity: Write a post-mortem. What happened? What was the root cause? How do we prevent recurrence?
+
+The most common IR mistake: Skipping to eradication and recovery without fully containing and understanding the incident. If you don't know how the attacker got in, eradication is incomplete.
+
+Mean Time to Detect (MTTD) and Mean Time to Respond (MTTR) are the key IR metrics. Industry averages are still measured in days to weeks — well-run teams aim for hours.

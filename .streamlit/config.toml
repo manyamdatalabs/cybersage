@@ -1,0 +1,16 @@
+[theme]
+# CyberSage — dark terminal aesthetic
+base                = "dark"
+primaryColor        = "#58a6ff"
+backgroundColor     = "#0d1117"
+secondaryBackgroundColor = "#161b22"
+textColor           = "#e6edf3"
+font                = "sans serif"
+
+[server]
+# Reasonable for a portfolio app
+maxUploadSize       = 5
+enableCORS          = false
+
+[browser]
+gatherUsageStats    = false

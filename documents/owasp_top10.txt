@@ -1,0 +1,179 @@
+SOURCE: OWASP Top 10 (2021) - https://owasp.org/Top10/
+CATEGORY: Web Application Security
+
+---
+
+A01: BROKEN ACCESS CONTROL
+Broken Access Control means users can act outside their intended permissions. This is the #1 web application risk.
+
+How it happens: The application fails to enforce what authenticated users are allowed to do. An attacker can exploit this to access other users' accounts, view sensitive data, or perform admin actions without authorisation.
+
+Common examples:
+- Accessing another user's account by modifying a URL parameter (e.g. /account?id=1234 changed to /account?id=5678)
+- Bypassing access control checks by modifying the URL or application state
+- Accessing API endpoints that should require admin rights without authentication
+
+Defensive best practices:
+- Deny access by default — only grant what is explicitly needed
+- Enforce access control on the server side, never trust the client
+- Log and alert on access control failures
+- Use automated testing to detect broken access control
+
+---
+
+A02: CRYPTOGRAPHIC FAILURES
+Previously called "Sensitive Data Exposure." Cryptographic failures occur when data is not properly protected in transit or at rest.
+
+How it happens: Applications use weak or outdated cryptographic algorithms, transmit data in cleartext, or fail to encrypt sensitive data at all.
+
+Common examples:
+- Passwords stored as plain MD5 hashes (easily cracked)
+- HTTP instead of HTTPS for transmitting login credentials
+- Weak encryption keys or hardcoded keys in source code
+- Using outdated protocols like TLS 1.0 or SSL
+
+Defensive best practices:
+- Use HTTPS everywhere; enforce HSTS
+- Store passwords using bcrypt, scrypt, or Argon2 (not MD5 or SHA1)
+- Never store sensitive data you don't need
+- Use up-to-date TLS (1.2 or 1.3)
+
+---
+
+A03: INJECTION
+Injection attacks occur when an attacker sends hostile data to an interpreter — the most famous being SQL Injection (SQLi).
+
+How SQL injection works: The application constructs a SQL query using user input without sanitising it. An attacker inputs SQL syntax that changes the query's intent.
+
+Example:
+  Normal input:  username = alice
+  Query:         SELECT * FROM users WHERE username = 'alice'
+  
+  Malicious input: username = ' OR '1'='1
+  Query:           SELECT * FROM users WHERE username = '' OR '1'='1'
+  Result:          Returns ALL users — authentication bypassed
+
+Other injection types: Command injection, LDAP injection, XPath injection, NoSQL injection.
+
+Defensive best practices:
+- Use parameterised queries / prepared statements (never string-concatenate SQL)
+- Use an ORM (Object Relational Mapper)
+- Validate and sanitise all user inputs
+- Apply least privilege to database accounts
+
+---
+
+A04: INSECURE DESIGN
+Insecure design refers to missing or ineffective security controls at the design/architecture level — before a single line of code is written.
+
+How it happens: Security is treated as an afterthought. The system architecture does not account for abuse cases, threat models, or security requirements from the start.
+
+Example: A password reset flow that asks "what is your pet's name?" — the design itself is weak, regardless of how well it is coded.
+
+Defensive best practices:
+- Conduct threat modelling before building features
+- Define security requirements alongside functional requirements
+- Use secure design patterns and reference architectures
+- Red-team designs before implementation
+
+---
+
+A05: SECURITY MISCONFIGURATION
+Security misconfiguration is the most commonly seen issue. It occurs when security settings are defined, implemented, or maintained incorrectly.
+
+Common examples:
+- Default credentials left unchanged (admin/admin)
+- Unnecessary features enabled (e.g. debug mode in production)
+- Error messages exposing stack traces or internal paths
+- Missing security headers (X-Frame-Options, Content-Security-Policy)
+- Cloud storage buckets left publicly accessible (many major breaches caused this way)
+
+Defensive best practices:
+- Use hardening guides (CIS Benchmarks)
+- Disable or remove unused features, ports, services
+- Regularly audit configurations
+- Automate configuration checks in CI/CD pipelines
+
+---
+
+A06: VULNERABLE AND OUTDATED COMPONENTS
+Using components — libraries, frameworks, OS packages — with known vulnerabilities.
+
+How it happens: Teams fail to track which components they use, don't patch promptly, or use components that are no longer maintained.
+
+Famous example: The 2017 Equifax breach was caused by an unpatched Apache Struts vulnerability (CVE-2017-5638). 147 million records exposed.
+
+Defensive best practices:
+- Maintain a software bill of materials (SBOM)
+- Use dependency scanning tools (Dependabot, Snyk, OWASP Dependency-Check)
+- Subscribe to security advisories for your stack
+- Remove unused dependencies
+
+---
+
+A07: IDENTIFICATION AND AUTHENTICATION FAILURES
+Weaknesses in how users prove who they are — authentication and session management flaws.
+
+Common examples:
+- Allowing weak or breached passwords
+- Credential stuffing attacks not blocked (trying username/password pairs from data breaches)
+- Session tokens exposed in URLs
+- Sessions not invalidated after logout
+- Missing multi-factor authentication (MFA) on sensitive functions
+
+Defensive best practices:
+- Implement MFA
+- Use secure session management (HttpOnly, Secure cookie flags)
+- Limit failed login attempts (rate limiting, lockout)
+- Check passwords against known-breached lists (Have I Been Pwned API)
+
+---
+
+A08: SOFTWARE AND DATA INTEGRITY FAILURES
+Failures related to code and infrastructure that does not protect against integrity violations — including insecure CI/CD pipelines and insecure deserialisation.
+
+How it happens: Applications trust data or code without verifying its integrity. Attackers can inject malicious code into the software supply chain.
+
+Famous example: The SolarWinds attack (2020) — attackers inserted malicious code into a software update that was then trusted and deployed by thousands of organisations worldwide.
+
+Defensive best practices:
+- Verify digital signatures on software updates and packages
+- Ensure CI/CD pipelines have proper access controls
+- Do not deserialise data from untrusted sources without validation
+- Use integrity checks (checksums, signed packages)
+
+---
+
+A09: SECURITY LOGGING AND MONITORING FAILURES
+Insufficient logging and monitoring means attacks go undetected — or are detected far too late.
+
+How it happens: Applications do not log important events, logs are not monitored, or alerts are not configured for suspicious activity.
+
+Impact: The average time to detect a breach is over 200 days. Without logging, this is even longer.
+
+What should be logged:
+- All authentication attempts (success and failure)
+- Access control failures
+- Input validation failures
+- Admin actions
+
+Defensive best practices:
+- Use a centralised log management system (SIEM)
+- Set up alerts for suspicious patterns (brute force, unusual access times)
+- Ensure logs cannot be tampered with by attackers
+- Define and test an incident response plan
+
+---
+
+A10: SERVER-SIDE REQUEST FORGERY (SSRF)
+SSRF occurs when an attacker can make the server send requests to unintended locations — including internal services not normally accessible from the internet.
+
+How it works: The application fetches a URL based on user input without validating it. An attacker provides an internal URL (e.g. http://169.254.169.254 — the AWS metadata endpoint) instead of the intended external URL.
+
+Impact: Can expose cloud credentials, internal services, configuration data. Increasingly dangerous in cloud environments.
+
+Defensive best practices:
+- Validate and sanitise all user-supplied URLs
+- Use allowlists for permitted destinations
+- Block requests to internal IP ranges (RFC 1918)
+- Disable HTTP redirections where not needed
